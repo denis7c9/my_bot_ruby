@@ -22,7 +22,7 @@ exec {release_lock}>>"$git_dir/auto-release.lock"
 flock -n "$release_lock" || exit 0
 
 notice_dir="$git_dir/auto-release-notices"
-repository='denis1011101/my_bot_ruby'
+repository='denis7c9/my_bot_ruby'
 telegram_token=${TELEGRAM_BOT_TOKEN:-}
 telegram_chat=${TELEGRAM_CHAT_ID:-}
 bot_service=${RELEASE_BOT_SERVICE:-}

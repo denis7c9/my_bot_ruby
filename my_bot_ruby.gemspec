@@ -9,15 +9,15 @@ Gem::Specification.new do |spec|
   spec.email = ['denisdenis9331@gmail.com']
 
   spec.summary = 'This is my personal telegram bot.'
-  spec.homepage = 'https://github.com/denis1011101/my_bot_ruby/'
+  spec.homepage = 'https://github.com/denis7c9/my_bot_ruby/'
   spec.license = 'MIT'
   spec.required_ruby_version = '= 4.0.1'
 
   spec.metadata['allowed_push_host'] = 'http://localhost'
 
   spec.metadata['homepage_uri'] = spec.homepage
-  spec.metadata['source_code_uri'] = 'https://github.com/denis1011101/my_bot_ruby/'
-  spec.metadata['changelog_uri'] = 'https://github.com/denis1011101/my_bot_ruby/'
+  spec.metadata['source_code_uri'] = 'https://github.com/denis7c9/my_bot_ruby/'
+  spec.metadata['changelog_uri'] = 'https://github.com/denis7c9/my_bot_ruby/'
 
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.

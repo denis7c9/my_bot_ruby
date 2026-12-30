@@ -1,4 +1,4 @@
-[![CI](https://github.com/denis1011101/my_bot_ruby/actions/workflows/CI.yml/badge.svg)](https://github.com/denis1011101/my_bot_ruby/actions/workflows/CI.yml)
+[![CI](https://github.com/denis7c9/my_bot_ruby/actions/workflows/CI.yml/badge.svg)](https://github.com/denis7c9/my_bot_ruby/actions/workflows/CI.yml)
 
 This is my pets project for make life little bit easy!
 
@@ -7,6 +7,21 @@ This is my pets project for make life little bit easy!
 ```bash
 make start
 ```
+
+## Качество воздуха в Екатеринбурге
+
+Бот может присылать в личку ежедневную сводку качества воздуха по данным IQAir (AirVisual API v2) со ссылкой на [страницу Екатеринбурга](https://www.iqair.com/ru/air-quality/russia/sverdlovsk/yekaterinburg).
+
+1. Получи бесплатный API-ключ Community на [dashboard.iqair.com](https://dashboard.iqair.com/).
+2. Добавь в `.env`:
+
+```bash
+IQAIR_API_KEY=your_iqair_api_key
+# Необязательно: время отправки по Екатеринбургу (через запятую, по умолчанию 11:30,16:30)
+IQAIR_NOTIFICATION_TIMES=11:30,16:30
+```
+
+Без `IQAIR_API_KEY` автоматическая проверка отключена. Для ручной проверки в личке доступны команды `air`, `a` и `/air`.
 
 ## Семейный чат
 
@@ -68,7 +83,7 @@ FAMILY_DB_PATH=/path/to/restored.sqlite3 bundle exec ruby bin/family_data restor
 
 ## Автодеплой
 
-`my-bot-ruby-auto-release.timer` проверяет `origin/main` каждые пять минут. Сервер обновляется после успешного запуска `Ruby Tests` для точного коммита, отправленного в `main`, если переход возможен вперёд и нужные Ruby и гемы уже установлены. Локальные изменения останавливают обновление. `.env`, SQLite и подмодуль `data/secrets` остаются на сервере.
+`my-bot-ruby-auto-release.timer` проверяет `origin/master` каждые пять минут. Сервер обновляется после успешного запуска `Ruby Tests` для точного коммита, отправленного в `master`, если переход возможен вперёд и нужные Ruby и гемы уже установлены. Локальные изменения останавливают обновление. `.env`, SQLite и подмодуль `data/secrets` остаются на сервере.
 
 Установи скрипт обновления вне рабочей копии. На сервере рабочая копия находится в `/root/apps/my_bot_ruby`. Настройки сервера можно задать в `/etc/my_bot_ruby.release.env`. Для уведомлений заполни `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` в этом файле. Для закрытого репозитория понадобится также `RELEASE_GITHUB_TOKEN` с правом чтения GitHub Actions.
 
@@ -77,7 +92,7 @@ sudo install -D -m 0755 bin/auto_release /usr/local/libexec/my-bot-ruby-auto-rel
 sudo install -m 0644 systemd/my-bot-ruby-auto-release.{service,timer} /etc/systemd/system/
 sudoedit /etc/my_bot_ruby.release.env
 sudo chmod 0600 /etc/my_bot_ruby.release.env
-sudo bash -c 'set -a; . /etc/my_bot_ruby.release.env; BUNDLE_WITHOUT=development:test /usr/local/libexec/my-bot-ruby-auto-release --check "${RELEASE_CHECKOUT:-/root/apps/my_bot_ruby}" "${RELEASE_BRANCH:-main}"'
+sudo bash -c 'set -a; . /etc/my_bot_ruby.release.env; BUNDLE_WITHOUT=development:test /usr/local/libexec/my-bot-ruby-auto-release --check "${RELEASE_CHECKOUT:-/root/apps/my_bot_ruby}" "${RELEASE_BRANCH:-master}"'
 sudo systemctl daemon-reload
 sudo systemctl enable --now my-bot-ruby-auto-release.timer
 ```
