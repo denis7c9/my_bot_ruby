@@ -1,4 +1,4 @@
 [submodule "data/secrets"]
 	path = data/secrets
-	url = git@github.com:denis1011101/my_bot_private_data.git
-	branch = main
+	url = git@github.com:denis7c9/my_bot_private_data.git
+	branch = master
