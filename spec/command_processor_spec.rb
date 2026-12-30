@@ -17,7 +17,17 @@ RSpec.describe CommandProcessor do
     %w[help /help].each { |text| processor.process_command(text) }
 
     expect(telegram_bot).to have_received(:send_message)
-      .with(a_string_including('word', 'Семейный чат', '/reminders'), buttons: buttons).twice
+      .with(a_string_including('word', 'air', 'Семейный чат', '/reminders'), buttons: buttons).twice
+  end
+
+  it 'runs air quality check on air, a, and /air commands' do
+    air_quality_checker = instance_double(AirQualityChecker, send_now: true)
+    processor = described_class.new(yaml_manager, telegram_bot, message_formatter,
+                                    air_quality_checker: air_quality_checker)
+
+    %w[air a /air].each { |text| processor.process_command(text) }
+
+    expect(air_quality_checker).to have_received(:send_now).exactly(3).times
   end
 
   describe '#custom_timer' do

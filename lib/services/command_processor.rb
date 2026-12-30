@@ -9,15 +9,18 @@ class CommandProcessor
     send_keys: %w[keys k],
     show: %w[show s],
     help: %w[help h],
-    custom_timer: %w[timer t]
+    custom_timer: %w[timer t],
+    air_quality: %w[air a]
   }.freeze
 
-  def initialize(yaml_manager, telegram_bot, message_formatter, family_help: nil, family_buttons: nil)
+  def initialize(yaml_manager, telegram_bot, message_formatter,
+                 family_help: nil, family_buttons: nil, air_quality_checker: nil)
     @yaml_manager = yaml_manager
     @telegram_bot = telegram_bot
     @message_formatter = message_formatter
     @family_help = family_help
     @family_buttons = family_buttons
+    @air_quality_checker = air_quality_checker
   end
 
   def process_command(message)
@@ -46,6 +49,7 @@ class CommandProcessor
 
   def determine_command(message)
     return :help if message.strip.casecmp?('/help')
+    return :air_quality if message.strip.casecmp?('/air')
 
     COMMANDS.each do |method, commands|
       return method if commands.any? { |command| message.start_with?(command) }
@@ -74,6 +78,12 @@ class CommandProcessor
 
   def extract_key_from_message(message)
     message.split(' ', 2)[1]
+  end
+
+  def air_quality(_message = nil)
+    return Utils.log 'AirQualityChecker is not configured' unless @air_quality_checker
+
+    @air_quality_checker.send_now
   end
 
   def help(_message = nil)

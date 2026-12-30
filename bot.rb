@@ -9,6 +9,8 @@ require_relative 'lib/services/family_store'
 require_relative 'lib/services/family_commands'
 require_relative 'lib/services/birthday_checker'
 require_relative 'lib/services/reminder_checker'
+require_relative 'lib/services/iqair_client'
+require_relative 'lib/services/air_quality_checker'
 require_relative 'lib/services/shuffler'
 require_relative 'lib/utils/logger'
 require_relative 'config'
@@ -18,6 +20,12 @@ message_formatter = MessageFormatter.new
 telegram_bot = TelegramBot.new(TOKEN, ADMIN_CHAT_ID, FILE)
 birthday_checker = BirthdayChecker.new(yaml_manager, telegram_bot)
 reminder_checker = ReminderChecker.new(yaml_manager, telegram_bot)
+iqair_client = IqairClient.new(IQAIR_API_KEY)
+air_quality_checker = AirQualityChecker.new(
+  iqair_client,
+  telegram_bot,
+  notification_times: AirQualityChecker.parse_times(IQAIR_NOTIFICATION_TIMES)
+)
 
 family_chat_id = Integer(FAMILY_CHAT_ID, 10) unless FAMILY_CHAT_ID.to_s.empty?
 abort 'FAMILY_CHAT_ID must be a negative Telegram group ID' if family_chat_id && !family_chat_id.negative?
@@ -25,7 +33,8 @@ family_store = FamilyStore.new(FAMILY_DB_PATH) if family_chat_id
 family_commands = FamilyCommands.new(family_store, telegram_bot, family_chat_id)
 command_processor = CommandProcessor.new(yaml_manager, telegram_bot, message_formatter,
                                          family_help: family_commands.private_help,
-                                         family_buttons: family_commands.private_buttons)
+                                         family_buttons: family_commands.private_buttons,
+                                         air_quality_checker: air_quality_checker)
 
 def listen(telegram_bot, command_processor, family_commands, timeout:)
   timers = []
@@ -95,6 +104,7 @@ begin
         if minute != previous_minute
           birthday_checker.check_birthdays
           reminder_checker.check_reminders
+          air_quality_checker.check_air_quality
           family_commands.sync_notes
           start_send_telegram_message(telegram_bot, message_formatter, yaml_manager)
         end
